@@ -1,0 +1,48 @@
+id: c01-source
+title: Your first model
+lesson: l03-sources-and-seeds
+summary: Select from a source instead of a hard-coded table, and rename columns.
+brief: |
+  A **model** is just a `SELECT` in a `.sql` file. dbt turns it into a view or
+  table named after the file, so this one becomes **`dbo.stg_ad_users`**.
+
+  The starter reads `bronze.raw_ad_users` by its name. That works, but dbt can't
+  see the dependency. Replace it with **`{{ source('ad', 'raw_ad_users') }}`**
+  (the source is declared in `models/sources.yml`).
+
+  Then return exactly these columns:
+
+  | column | from |
+  |---|---|
+  | `user_guid` | `objectGUID`, lower-cased |
+  | `account_name` | `sAMAccountName`, lower-cased |
+  | `display_name` | `displayName` |
+  | `job_title` | `title` |
+  | `department` | `department` (as is, for now) |
+
+  Tap **Compile** to see the SQL dbt would send, **Run** to see rows, and **Check** when you think it's right.
+edit: models/staging/stg_ad_users.sql
+starter: |
+  -- Bronze data, exactly as AD exported it.
+  -- 1. Replace the hard-coded table with source()
+  -- 2. Pick and rename the columns from the brief
+  select *
+  from bronze.raw_ad_users
+solution: |
+  select
+      lower(objectGUID)       as user_guid,
+      lower(sAMAccountName)   as account_name,
+      displayName             as display_name,
+      title                   as job_title,
+      department              as department
+  from {{ source('ad', 'raw_ad_users') }}
+hints:
+  - "The from line becomes: from {{ source('ad', 'raw_ad_users') }}"
+  - "Rename with AS, the same as in any SQL Server query: lower(objectGUID) as user_guid"
+compare:
+  model: stg_ad_users
+checks:
+  - uses: "source('ad', 'raw_ad_users')"
+    message: "Reads the table with source('ad', 'raw_ad_users')"
+  - not_uses: "bronze.raw_ad_users"
+    message: "No hard-coded bronze.raw_ad_users"

@@ -1,0 +1,58 @@
+id: c12-capstone
+title: "Capstone: stale accounts"
+lesson: l09-commands
+summary: A mart that uses ref, a CTE, T-SQL date math and a project variable.
+brief: |
+  Auditors want **enabled person accounts that haven't logged on recently**. "Recently" is a
+  project variable, `stale_after_days` (90 in `dbt_project.yml`), so it can change without
+  editing SQL.
+
+  Build **`mart_stale_accounts`** from `stg_ad_users`:
+
+  | column | meaning |
+  |---|---|
+  | `account_name` | |
+  | `department` | |
+  | `last_logon_at` | |
+  | `days_since_logon` | `datediff(day, last_logon_at, loaded_at)` |
+
+  Keep rows where the account is enabled, is a person, and `days_since_logon` is greater than
+  **`{{ var('stale_after_days') }}`**. Measure from `loaded_at` (when the extract ran), not
+  `getdate()`, so the answer doesn't change as real days pass.
+
+  **Check** runs it with `--vars '{stale_after_days: 60}'`, so a hard-coded 90 won't pass.
+edit: models/marts/mart_stale_accounts.sql
+include:
+  - models/staging/stg_ad_users.sql
+starter: |
+  with users as (
+      select * from {{ ref('stg_ad_users') }}
+  )
+
+  select
+      account_name
+  from users
+solution: |
+  with users as (
+      select * from {{ ref('stg_ad_users') }}
+  )
+
+  select
+      account_name,
+      department,
+      last_logon_at,
+      datediff(day, last_logon_at, loaded_at) as days_since_logon
+  from users
+  where is_enabled = 1
+    and account_type = 'person'
+    and datediff(day, last_logon_at, loaded_at) > {{ var('stale_after_days') }}
+hints:
+  - "Add the three columns first and Run to see them."
+  - "where is_enabled = 1 and account_type = 'person' and datediff(day, last_logon_at, loaded_at) > {{ var('stale_after_days') }}"
+vars:
+  stale_after_days: 60
+compare:
+  model: mart_stale_accounts
+checks:
+  - uses: "var('stale_after_days')"
+    message: "Uses var('stale_after_days')"

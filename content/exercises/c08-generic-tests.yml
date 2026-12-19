@@ -1,0 +1,88 @@
+id: c08-generic-tests
+title: Tests in YAML
+lesson: l07-tests
+summary: Add unique, not_null and accepted_values tests to a model.
+brief: |
+  Tests are written in a `.yml` file next to the models. Add these to
+  `models/staging/_staging.yml`:
+
+  - `user_guid`: **unique** and **not_null**
+  - `account_name`: **unique** and **not_null**
+  - `account_type`: **accepted_values** `['person', 'service']`
+  - `department`: **accepted_values** `['Executive', 'Finance', 'HR', 'IT', 'Sales', 'Operations', 'Legal', 'Marketing']`
+
+  Shape:
+
+  ```yaml
+      columns:
+        - name: user_guid
+          data_tests:
+            - unique
+            - not_null
+        - name: account_type
+          data_tests:
+            - accepted_values:
+                arguments:
+                  values: ['person', 'service']
+  ```
+
+  YAML cares about **indentation**: use spaces and line things up. Tap **Run** to run `dbt build`
+  and see each test pass or fail. (Older projects say `tests:` instead of `data_tests:`,
+  and put `values:` directly under the test without `arguments:`. Both work here.)
+edit: models/staging/_staging.yml
+include:
+  - models/staging/stg_ad_users.sql
+starter: |
+  version: 2
+
+  models:
+    - name: stg_ad_users
+      description: One row per AD user account, cleaned.
+      columns:
+        - name: user_guid
+          description: The account's unique id (objectGUID).
+        - name: account_name
+          description: The logon name (sAMAccountName), lower case.
+        - name: account_type
+          description: person or service.
+        - name: department
+          description: Cleaned department name.
+solution: |
+  version: 2
+
+  models:
+    - name: stg_ad_users
+      description: One row per AD user account, cleaned.
+      columns:
+        - name: user_guid
+          description: The account's unique id (objectGUID).
+          data_tests:
+            - unique
+            - not_null
+        - name: account_name
+          description: The logon name (sAMAccountName), lower case.
+          data_tests:
+            - unique
+            - not_null
+        - name: account_type
+          description: person or service.
+          data_tests:
+            - accepted_values:
+                arguments:
+                  values: ['person', 'service']
+        - name: department
+          description: Cleaned department name.
+          data_tests:
+            - accepted_values:
+                arguments:
+                  values: ['Executive', 'Finance', 'HR', 'IT', 'Sales', 'Operations', 'Legal', 'Marketing']
+hints:
+  - "Under each column, add a data_tests: list, indented one level deeper than - name:"
+  - "unique and not_null are plain list items: - unique"
+checks:
+  - test_passes: "unique_stg_ad_users_user_guid"
+  - test_passes: "not_null_stg_ad_users_user_guid"
+  - test_passes: "unique_stg_ad_users_account_name"
+  - test_passes: "not_null_stg_ad_users_account_name"
+  - test_passes: "accepted_values_stg_ad_users_account_type.*"
+  - test_passes: "accepted_values_stg_ad_users_department.*"

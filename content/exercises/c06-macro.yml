@@ -1,0 +1,48 @@
+id: c06-macro
+title: Your first macro
+lesson: l06-macros-and-packages
+summary: Write a reusable macro that cleans text columns.
+brief: |
+  `stg_ad_contacts` (already written) calls **`{{ clean_text('column') }}`** on several columns.
+  The macro lives in `macros/clean_text.sql`, and right now it does nothing.
+
+  Make it return SQL that **trims** the column and turns an **empty string into null**:
+
+  ```
+  nullif(trim(<column>), '')
+  ```
+
+  A macro is like a function, except it returns **text**: the SQL it produces is pasted
+  where it's called. Compile `stg_ad_contacts` to see that.
+edit: macros/clean_text.sql
+include:
+  - models/staging/stg_ad_users.sql
+files:
+  models/staging/stg_ad_contacts.sql: |
+    -- Contact details per account, cleaned with the clean_text macro.
+    select
+        lower(sAMAccountName)                       as account_name,
+        {{ clean_text('displayName') }}              as display_name,
+        {{ clean_text('mail') }}                     as email,
+        {{ clean_text('department') }}               as department_raw,
+        {{ clean_text('physicalDeliveryOfficeName') }} as office
+    from {{ source('ad', 'raw_ad_users') }}
+starter: |
+  {# Trim a text column; empty strings become null. #}
+  {% macro clean_text(column_name) -%}
+      {{ column_name }}
+  {%- endmacro %}
+solution: |
+  {# Trim a text column; empty strings become null. #}
+  {% macro clean_text(column_name) -%}
+      nullif(trim({{ column_name }}), '')
+  {%- endmacro %}
+hints:
+  - "Between macro and endmacro, write the SQL you want pasted, with {{ column_name }} where the column goes."
+  - "nullif(trim({{ column_name }}), '')"
+compare:
+  model: stg_ad_contacts
+checks:
+  - compiled_contains: "nullif(trim(displayName), '')"
+    model: stg_ad_contacts
+    message: "Compiled SQL has nullif(trim(displayName), '')"

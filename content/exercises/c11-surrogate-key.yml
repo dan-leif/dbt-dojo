@@ -1,0 +1,38 @@
+id: c11-surrogate-key
+title: "Packages: dbt_utils.generate_surrogate_key"
+lesson: l06-macros-and-packages
+summary: Use a macro from the dbt_utils package to make a key.
+brief: |
+  A membership row has no id of its own: it's identified by **group + member** together.
+  Give `fct_group_memberships` a single key column with the **dbt_utils** package:
+
+  ```
+  {{ dbt_utils.generate_surrogate_key(['group_dn', 'member_dn']) }} as membership_key
+  ```
+
+  Columns: `membership_key`, `group_dn`, `member_dn`.
+
+  In a real project you'd list `dbt-labs/dbt_utils` in `packages.yml` and run `dbt deps`;
+  here it's preinstalled. Compile to see the T-SQL it produces: `hashbytes('md5', concat(...))`.
+edit: models/marts/fct_group_memberships.sql
+include:
+  - models/staging/stg_ad_group_members.sql
+starter: |
+  select
+      group_dn + '|' + member_dn as membership_key,   -- works, but long and fragile
+      group_dn,
+      member_dn
+  from {{ ref('stg_ad_group_members') }}
+solution: |
+  select
+      {{ dbt_utils.generate_surrogate_key(['group_dn', 'member_dn']) }} as membership_key,
+      group_dn,
+      member_dn
+  from {{ ref('stg_ad_group_members') }}
+hints:
+  - "Replace the first column with the macro call; the column names go in a Jinja list: ['group_dn', 'member_dn']"
+compare:
+  model: fct_group_memberships
+checks:
+  - uses: "dbt_utils.generate_surrogate_key"
+    message: "Uses dbt_utils.generate_surrogate_key"

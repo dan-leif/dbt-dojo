@@ -1,0 +1,15 @@
+version: 2
+
+# The bronze tables: AD data exactly as it was extracted.
+# In SQL Server these live in the bronze schema: bronze.raw_ad_users, ...
+sources:
+  - name: ad
+    schema: bronze
+    description: Active Directory extract, loaded nightly.
+    tables:
+      - name: raw_ad_users
+        description: One row per user account, with AD's own column names.
+      - name: raw_ad_groups
+        description: One row per group.
+      - name: raw_ad_group_members
+        description: One row per group + member (a member can be a user or a group).

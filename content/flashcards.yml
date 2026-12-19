@@ -1,0 +1,46 @@
+# Front / back. Shown with spaced repetition: "Got it" pushes a card further out
+# (1, 3, 7, 16, 35 days), "Again" brings it back today.
+- {id: f01, front: "What is a dbt model?", back: "A .sql file holding one SELECT. dbt creates a view or table named after the file."}
+- {id: f02, front: "ref('x') does two things. What are they?", back: "Compiles to x's real name (right schema for the environment) and records the dependency, so x builds first."}
+- {id: f03, front: "source('ad', 'raw_ad_users')", back: "Reads a table dbt didn't build, declared under sources: in a .yml file. Compiles to e.g. \"dojo\".\"bronze\".\"raw_ad_users\"."}
+- {id: f04, front: "Default materialization?", back: "view"}
+- {id: f05, front: "Four materializations", back: "view, table, incremental, ephemeral"}
+- {id: f06, front: "Ephemeral model", back: "Never created in the database. dbt pastes it into downstream models as a CTE (__dbt__cte__name)."}
+- {id: f07, front: "{{ }} vs {% %} vs {# #}", back: "{{ }} prints a value. {% %} runs logic (if/for/set/macro). {# #} is a comment that disappears."}
+- {id: f08, front: "Avoid a trailing comma in a Jinja loop", back: "{{ ',' if not loop.last }}"}
+- {id: f09, front: "Whitespace control in Jinja", back: "Add - inside the braces: {%- ... -%} or {{- x }} trims spaces and newlines on that side."}
+- {id: f10, front: "What does a macro return?", back: "Text, usually SQL, pasted where it's called."}
+- {id: f11, front: "adapter.dispatch('m')", back: "Calls the database-specific version: sqlserver__m on SQL Server, falling back to default__m."}
+- {id: f12, front: "Install a package", back: "List it in packages.yml, run dbt deps."}
+- {id: f13, front: "dbt_utils.generate_surrogate_key(['a','b'])", back: "A hashed key built from several columns, nulls handled. For rows with no single id column."}
+- {id: f14, front: "When does a test fail?", back: "When its SELECT returns any rows. Zero rows = pass."}
+- {id: f15, front: "Built-in generic tests", back: "unique, not_null, accepted_values, relationships"}
+- {id: f16, front: "Singular test", back: "A .sql file in tests/ that returns the bad rows."}
+- {id: f17, front: "Custom generic test syntax", back: "{% test name(model, column_name) %} select ... from {{ model }} ... {% endtest %} in macros/, then use name in YAML."}
+- {id: f18, front: "severity: warn", back: "A failing test reports a warning instead of an error, and doesn't skip downstream models."}
+- {id: f19, front: "dbt build vs dbt run", back: "build = seeds + models + tests (+ snapshots) in DAG order, skipping children of failed tests. run = models only."}
+- {id: f20, front: "-s +my_model", back: "my_model and everything upstream of it."}
+- {id: f21, front: "-s my_model+", back: "my_model and everything downstream of it."}
+- {id: f22, front: "--full-refresh", back: "Rebuild incremental models from scratch."}
+- {id: f23, front: "is_incremental() is true when...", back: "The model is incremental, its table already exists, and it isn't a --full-refresh run."}
+- {id: f24, front: "{{ this }}", back: "The current model's own table, e.g. to find max(changed_at) already loaded."}
+- {id: f25, front: "unique_key on an incremental model", back: "Incoming rows replace existing rows with the same key instead of duplicating them."}
+- {id: f26, front: "var('stale_after_days', 90)", back: "Reads a project variable (vars: in dbt_project.yml, or --vars on the command line). 90 is the default."}
+- {id: f27, front: "+materialized: table in dbt_project.yml", back: "A folder-level config. The + marks a config, not a sub-folder."}
+- {id: f28, front: "Config precedence", back: "config() in the model > .yml properties > dbt_project.yml folders."}
+- {id: f29, front: "Custom schema +schema: marts with target dbo becomes...", back: "dbo_marts (unless you override generate_schema_name)."}
+- {id: f30, front: "profiles.yml holds...", back: "Connections (targets): server, database, schema, auth. Usually in ~/.dbt/, not in git."}
+- {id: f31, front: "Where does compiled SQL go?", back: "target/compiled/ (and target/run/ for what actually ran)."}
+- {id: f32, front: "Seed", back: "A small CSV in seeds/, loaded by dbt seed, read with ref('name'). For lookups, not big or secret data."}
+- {id: f33, front: "Snapshot", back: "Keeps history of rows that change in a source (SCD type 2): dbt_valid_from / dbt_valid_to."}
+- {id: f34, front: "Snapshot strategies", back: "timestamp (uses an updated_at column) and check (compares check_cols)."}
+- {id: f35, front: "Staging layer", back: "One model per source table: rename, cast, light cleaning, no joins to other entities. Usually views."}
+- {id: f36, front: "SQL Server: why no ORDER BY in a model?", back: "dbt-sqlserver goes through a view, and views can't ORDER BY without TOP/OFFSET."}
+- {id: f37, front: "SQL Server: boolean columns", back: "Use bit (1/0) and compare with = 1."}
+- {id: f38, front: "SQL Server: limit rows", back: "SELECT TOP (n) ... or OFFSET 0 ROWS FETCH NEXT n ROWS ONLY."}
+- {id: f39, front: "SQL Server: date-time column type", back: "datetime2. SQL Server's timestamp is a row-version type, not a date."}
+- {id: f40, front: "Adapter for SQL Server", back: "dbt-sqlserver (pip install dbt-sqlserver), using the ODBC Driver 18 for SQL Server."}
+- {id: f41, front: "dbt compile", back: "Renders Jinja into SQL files in target/compiled/. Runs nothing. Best debugging tool."}
+- {id: f42, front: "data_tests: vs tests:", back: "Same thing. data_tests: is the newer name (dbt 1.8+); tests: still works."}
+- {id: f43, front: "target.name", back: "Which connection you're running against (dev, prod...). Use it in {% if %} to change behavior per environment."}
+- {id: f44, front: "run_query(sql)", back: "Runs SQL at compile time and returns the result, e.g. to build a column list. Guard with {% if execute %}."}

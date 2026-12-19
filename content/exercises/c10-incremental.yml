@@ -1,0 +1,73 @@
+id: c10-incremental
+title: Incremental models
+lesson: l10-incremental
+summary: Only process rows that changed since the last run.
+brief: |
+  `int_users_latest` copies a few columns from `stg_ad_users`. Rebuilding it every night is
+  wasteful when only a handful of accounts change. Make it **incremental**:
+
+  1. `{{ config(materialized='incremental', unique_key='user_guid') }}`
+  2. On later runs, only take rows changed since the newest `changed_at` already in the table:
+
+  ```
+  {% if is_incremental() %}
+  where changed_at > (select max(changed_at) from {{ this }})
+  {% endif %}
+  ```
+
+  `{{ this }}` is the model's own table. `is_incremental()` is false on the first run (the
+  table doesn't exist yet), so the first run builds everything.
+
+  **Check** runs a little story: build, then one account changes (a new job title), then build
+  again. The second run should only bring in that row, and `unique_key` makes it
+  **replace** the old version instead of adding a duplicate.
+edit: models/intermediate/int_users_latest.sql
+include:
+  - models/staging/stg_ad_users.sql
+starter: |
+  select
+      user_guid,
+      account_name,
+      display_name,
+      job_title,
+      department,
+      changed_at
+  from {{ ref('stg_ad_users') }}
+solution: |
+  {{ config(materialized='incremental', unique_key='user_guid') }}
+
+  select
+      user_guid,
+      account_name,
+      display_name,
+      job_title,
+      department,
+      changed_at
+  from {{ ref('stg_ad_users') }}
+  {% if is_incremental() %}
+  where changed_at > (select max(changed_at) from {{ this }})
+  {% endif %}
+hints:
+  - "Put the config() call at the very top."
+  - "The where clause goes inside {% if is_incremental() %} ... {% endif %}, after the from."
+steps:
+  - build: "+int_users_latest"
+  - sql: "UPDATE bronze.raw_ad_users SET title = 'Chief Dojo Officer', whenChanged = TIMESTAMP '2026-12-16 09:00:00' WHERE sAMAccountName = 'alowe'"
+  - build: "int_users_latest"
+compare:
+  model: int_users_latest
+checks:
+  - materialized: incremental
+    model: int_users_latest
+  - config: {unique_key: user_guid}
+    model: int_users_latest
+    message: "unique_key is user_guid"
+  - incremental_run: true
+    model: int_users_latest
+    message: "The second run was incremental (it didn't rebuild the table)"
+  - compiled_contains: "max(changed_at)"
+    model: int_users_latest
+    message: "The second run's SQL filters on max(changed_at)"
+  - row_count: 1
+    model: int_users_latest
+    message: "The second run brought in just 1 changed row"

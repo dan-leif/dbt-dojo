@@ -1,0 +1,49 @@
+id: c07-macro-filetime
+title: A macro that hides ugly T-SQL
+lesson: l06-macros-and-packages
+summary: Turn Windows FILETIME numbers into datetimes with a macro.
+brief: |
+  AD stores some times as **FILETIME**: a bigint counting 100-nanosecond ticks since
+  1601-01-01. `134417068130000000` means mid-December 2026. Two values mean *never*:
+  `0` and `9223372036854775807`.
+
+  `stg_ad_logons` calls **`{{ filetime_to_datetime('col') }}`** three times. Write the macro
+  in `macros/filetime.sql` so it returns:
+
+  - `null` when the value is null, 0 or 9223372036854775807
+  - otherwise: seconds since 1970 = `col / 10000000 - 11644473600`, added to
+    `'1970-01-01'` with `dateadd(second, cast(... as int), cast('1970-01-01' as datetime2(0)))`
+
+  That's a lot to type three times, which is why it goes in a macro.
+edit: macros/filetime.sql
+files:
+  models/staging/stg_ad_logons.sql: |
+    select
+        lower(sAMAccountName)                           as account_name,
+        {{ filetime_to_datetime('lastLogonTimestamp') }} as last_logon_at,
+        {{ filetime_to_datetime('pwdLastSet') }}         as password_last_set_at,
+        {{ filetime_to_datetime('accountExpires') }}     as account_expires_at
+    from {{ source('ad', 'raw_ad_users') }}
+starter: |
+  {# Windows FILETIME (100-ns ticks since 1601-01-01) -> datetime2.
+     0 and 9223372036854775807 mean "never", so they become null. #}
+  {% macro filetime_to_datetime(column_name) -%}
+      {{ column_name }}
+  {%- endmacro %}
+solution: |
+  {# Windows FILETIME (100-ns ticks since 1601-01-01) -> datetime2.
+     0 and 9223372036854775807 mean "never", so they become null. #}
+  {% macro filetime_to_datetime(column_name) -%}
+      case
+          when {{ column_name }} is null
+            or {{ column_name }} in (0, 9223372036854775807) then null
+          else dateadd(second, cast({{ column_name }} / 10000000 - 11644473600 as int),
+                       cast('1970-01-01' as datetime2(0)))
+      end
+  {%- endmacro %}
+hints:
+  - "Start with: case when {{ column_name }} is null or {{ column_name }} in (0, 9223372036854775807) then null else ... end"
+  - "else dateadd(second, cast({{ column_name }} / 10000000 - 11644473600 as int), cast('1970-01-01' as datetime2(0)))"
+compare:
+  model: stg_ad_logons
+checks: []

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>dbt Dojo</title>
+  <meta name="description" content="Learn dbt on your phone: lessons, quizzes, flashcards, and real Jinja + SQL Server SQL that compiles and runs in your browser.">
+  <meta name="theme-color" content="#15171c" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="modulepreload" href="vendor/vendor.js">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#/"><img src="icons/icon.svg" alt="" width="26" height="26"> dbt Dojo</a>
+    <span id="belt" class="belt"></span>
+    <button id="engine-pill" class="engine-pill" type="button" data-status="idle">Engine off</button>
+  </header>
+  <main id="view"><div class="loading">Loading…</div></main>
+  <nav id="nav" class="bottom-nav">
+    <a href="#/" data-tab="home"><span>🏠</span>Home</a>
+    <a href="#/learn" data-tab="learn"><span>📖</span>Learn</a>
+    <a href="#/code" data-tab="code"><span>⌨️</span>Code</a>
+    <a href="#/cards" data-tab="cards"><span>🃏</span>Cards</a>
+    <a href="#/scratch" data-tab="scratch"><span>🧪</span>Scratch</a>
+    <a href="#/about" data-tab="more"><span>☰</span>More</a>
+  </nav>
+  <noscript>dbt Dojo needs JavaScript.</noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

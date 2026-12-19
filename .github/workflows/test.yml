@@ -1,0 +1,15 @@
+name: test
+on:
+  push:
+  pull_request:
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      # same versions as the in-browser engine (Pyodide 314.0.8 + vendored sqlglot wheel)
+      - run: pip install duckdb==1.5.1 sqlglot==30.41.0 jinja2==3.1.6 pyyaml pytz pytest
+      - run: python -m pytest tests -q

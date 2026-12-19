@@ -1,0 +1,47 @@
+id: c02-ref
+title: Build on another model with ref()
+lesson: l02-models-and-ref
+summary: Count users per department, reading the staging model with ref().
+brief: |
+  `stg_ad_users` is already written for you (open it from the file list). Build a
+  new model on top of it: **`department_headcount`**, with one row per department:
+
+  | column | meaning |
+  |---|---|
+  | `department` | the cleaned department (null is fine as its own group) |
+  | `user_count` | number of accounts |
+  | `enabled_count` | accounts where `is_enabled = 1` |
+
+  Read the staging model with **`{{ ref('stg_ad_users') }}`**, never by its table
+  name. `ref()` tells dbt to build `stg_ad_users` first, and it fills in the right
+  schema for whichever environment you're running in.
+
+  Tip: don't add `ORDER BY`. dbt-sqlserver wraps every model in a view, and SQL Server
+  doesn't allow `ORDER BY` in a view without `TOP`.
+edit: models/marts/department_headcount.sql
+include:
+  - models/staging/stg_ad_users.sql
+starter: |
+  select
+      department,
+      count(*) as user_count
+  from dbo.stg_ad_users   -- works only if this table already exists...
+  group by department
+solution: |
+  select
+      department,
+      count(*)                                        as user_count,
+      sum(case when is_enabled = 1 then 1 else 0 end) as enabled_count
+  from {{ ref('stg_ad_users') }}
+  group by department
+hints:
+  - "from {{ ref('stg_ad_users') }}"
+  - "enabled_count is a conditional count: sum(case when is_enabled = 1 then 1 else 0 end)"
+compare:
+  model: department_headcount
+checks:
+  - uses: "ref('stg_ad_users')"
+    message: "Reads stg_ad_users with ref()"
+  - depends_on: stg_ad_users
+    model: department_headcount
+    message: "dbt sees that department_headcount depends on stg_ad_users"

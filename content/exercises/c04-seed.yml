@@ -1,0 +1,54 @@
+id: c04-seed
+title: Clean departments with a seed
+lesson: l03-sources-and-seeds
+summary: Join a small CSV lookup (a seed) to fix messy department spellings.
+brief: |
+  Run the starter and look at `department`: `Sales`, `sales `, `Mktg`, `I.T.`... AD
+  lets people type anything.
+
+  Instead of a giant `CASE`, there's a **seed**: `seeds/department_map.csv`, a small CSV
+  of `raw_value → department`. `dbt seed` (and `dbt build`) loads it as a table, and you
+  read it like a model: **`{{ ref('department_map') }}`**.
+
+  Change the model so `department` comes from the seed, joined on the raw value
+  trimmed and lower-cased. Keep every user, including ones with no department, so use a
+  `LEFT JOIN`.
+edit: models/staging/stg_ad_users.sql
+starter: |
+  with source as (
+      select * from {{ source('ad', 'raw_ad_users') }}
+  )
+
+  select
+      lower(s.objectGUID)                                   as user_guid,
+      lower(s.sAMAccountName)                               as account_name,
+      nullif(trim(s.displayName), '')                       as display_name,
+      nullif(trim(s.title), '')                             as job_title,
+      s.department                                          as department,   -- messy!
+      nullif(trim(s.physicalDeliveryOfficeName), '')        as office,
+      case when left(lower(s.sAMAccountName), 4) = 'svc_'
+           then 'service' else 'person' end                 as account_type,
+      cast(case when (s.userAccountControl & 2) = 0
+                then 1 else 0 end as bit)                   as is_enabled,
+      cast(case when (s.userAccountControl & 65536) <> 0
+                then 1 else 0 end as bit)                   as password_never_expires,
+      s.whenCreated                                         as created_at,
+      s.whenChanged                                         as changed_at,
+      case
+          when s.lastLogonTimestamp is null
+            or s.lastLogonTimestamp in (0, 9223372036854775807) then null
+          else dateadd(second, cast(s.lastLogonTimestamp / 10000000 - 11644473600 as int),
+                       cast('1970-01-01' as datetime2(0)))
+      end                                                   as last_logon_at,
+      s._loaded_at                                          as loaded_at
+  from source s
+solution_from_library: models/staging/stg_ad_users.sql
+hints:
+  - "Add a CTE: departments as (select * from {{ ref('department_map') }})"
+  - "left join departments d on d.raw_value = lower(trim(s.department))"
+  - "Then select d.department as department"
+compare:
+  model: stg_ad_users
+checks:
+  - uses: "ref('department_map')"
+    message: "Reads the seed with ref('department_map')"

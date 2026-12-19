@@ -1,0 +1,26 @@
+{
+  "name": "dbt-dojo-tools",
+  "private": true,
+  "description": "Only for rebuilding vendor/vendor.js. The app itself needs no build step.",
+  "scripts": {
+    "vendor": "node build-vendor.mjs"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6.18.0",
+    "@codemirror/commands": "^6.8.0",
+    "@codemirror/lang-jinja": "^6.0.1",
+    "@codemirror/lang-sql": "^6.10.0",
+    "@codemirror/lang-yaml": "^6.1.4",
+    "@codemirror/language": "^6.11.0",
+    "@codemirror/search": "^6.5.0",
+    "@codemirror/state": "^6.5.0",
+    "@codemirror/view": "^6.38.0",
+    "@lezer/highlight": "^1.2.0",
+    "esbuild": "^0.28.2",
+    "js-yaml": "^4.1.0",
+    "marked": "^18.0.0"
+  },
+  "dependencies": {
+    "@lezer/common": "^1.5.7"
+  }
+}

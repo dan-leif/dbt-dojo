@@ -1,0 +1,65 @@
+# The course: what loads, in what order. Lessons and exercises are files in
+# lessons/ and exercises/; add one there and list it here.
+title: dbt Dojo
+
+# Bronze tables loaded into the simulated SQL Server before anything runs.
+bronze:
+  - name: raw_ad_users
+    file: data/raw_ad_users.csv
+    types:
+      objectGUID: varchar(36)
+      employeeID: varchar(20)
+      userAccountControl: int
+      whenCreated: datetime2(0)
+      whenChanged: datetime2(0)
+      lastLogonTimestamp: bigint
+      pwdLastSet: bigint
+      accountExpires: bigint
+      _loaded_at: datetime2(0)
+  - name: raw_ad_groups
+    file: data/raw_ad_groups.csv
+    types:
+      groupType: int
+      mail: varchar(200)
+      managedBy: varchar(400)
+      whenCreated: datetime2(0)
+      whenChanged: datetime2(0)
+      _loaded_at: datetime2(0)
+  - name: raw_ad_group_members
+    file: data/raw_ad_group_members.csv
+    types:
+      _loaded_at: datetime2(0)
+
+# Files every exercise starts with (from library/).
+core:
+  - dbt_project.yml
+  - models/sources.yml
+  - seeds/department_map.csv
+
+lessons:
+  - l01-what-is-dbt
+  - l02-models-and-ref
+  - l03-sources-and-seeds
+  - l04-materializations
+  - l05-jinja
+  - l06-macros-and-packages
+  - l07-tests
+  - l08-project-structure
+  - l09-commands
+  - l10-incremental
+  - l11-sql-server
+  - l12-snapshots
+
+exercises:
+  - c01-source
+  - c02-ref
+  - c03-materialized
+  - c04-seed
+  - c05-jinja-loop
+  - c06-macro
+  - c07-macro-filetime
+  - c08-generic-tests
+  - c09-singular-test
+  - c10-incremental
+  - c11-surrogate-key
+  - c12-capstone

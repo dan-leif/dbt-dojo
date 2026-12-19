@@ -1,0 +1,44 @@
+id: c03-materialized
+title: View or table? config(materialized=...)
+lesson: l04-materializations
+summary: Make a model build as a table instead of a view.
+brief: |
+  Every model so far became a **view**, which is dbt's default. Views cost nothing to build,
+  but the query runs every time someone reads them.
+
+  Make `department_headcount` a **table** by adding this at the top of the file:
+
+  ```
+  {{ config(materialized='table') }}
+  ```
+
+  After **Run**, open the **DDL** tab. It shows roughly what dbt-sqlserver sends to the server:
+  a temporary view, then `SELECT ... INTO` a new table. You never write any of that
+  yourself.
+edit: models/marts/department_headcount.sql
+include:
+  - models/staging/stg_ad_users.sql
+starter: |
+  select
+      department,
+      count(*)                                        as user_count,
+      sum(case when is_enabled = 1 then 1 else 0 end) as enabled_count
+  from {{ ref('stg_ad_users') }}
+  group by department
+solution: |
+  {{ config(materialized='table') }}
+
+  select
+      department,
+      count(*)                                        as user_count,
+      sum(case when is_enabled = 1 then 1 else 0 end) as enabled_count
+  from {{ ref('stg_ad_users') }}
+  group by department
+hints:
+  - "The first line of the file: {{ config(materialized='table') }}"
+compare:
+  model: department_headcount
+checks:
+  - materialized: table
+    model: department_headcount
+    message: "department_headcount is materialized as a table"

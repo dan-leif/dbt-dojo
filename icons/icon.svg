@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#15171c"/>
+  <text x="256" y="215" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="700" font-size="150" fill="#5eead4">{{ }}</text>
+  <rect x="60" y="282" width="392" height="62" rx="14" fill="#0b0c0f" stroke="#5eead4" stroke-width="6"/>
+  <path d="M228 312 L176 448 L224 448 L256 368 L288 448 L336 448 L284 312 Z" fill="#0b0c0f" stroke="#5eead4" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="216" y="270" width="80" height="86" rx="16" fill="#0b0c0f" stroke="#5eead4" stroke-width="6"/>
+</svg>

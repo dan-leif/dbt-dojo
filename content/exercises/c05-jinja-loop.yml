@@ -1,0 +1,51 @@
+id: c05-jinja-loop
+title: Jinja loops write SQL for you
+lesson: l05-jinja
+summary: Generate one column per department with a {% for %} loop.
+brief: |
+  Build **`office_department_matrix`**: one row per `office`, and one column per department
+  counting its users. You'd normally copy-paste five `SUM(CASE ...)` lines. Let Jinja write them:
+
+  ```
+  {% for dept in departments %}
+      sum(case when department = '{{ dept }}' then 1 else 0 end) as {{ dept | lower }}_users,
+  {% endfor %}
+  ```
+
+  Columns: `office`, then `finance_users`, `hr_users`, `it_users`, `sales_users`,
+  `operations_users`, in that order.
+
+  Watch the **commas**: the last column can't have one. `loop.last` is true on the last
+  pass, so `{{ ',' if not loop.last }}` does it. Compile often and look at the SQL.
+edit: models/marts/office_department_matrix.sql
+include:
+  - models/staging/stg_ad_users.sql
+starter: |
+  {% set departments = ['Finance', 'HR', 'IT', 'Sales', 'Operations'] %}
+
+  select
+      office,
+      sum(case when department = 'Finance' then 1 else 0 end) as finance_users
+      -- TODO: replace the line above with a loop over departments
+  from {{ ref('stg_ad_users') }}
+  group by office
+solution: |
+  {% set departments = ['Finance', 'HR', 'IT', 'Sales', 'Operations'] %}
+
+  select
+      office,
+      {% for dept in departments %}
+      sum(case when department = '{{ dept }}' then 1 else 0 end) as {{ dept | lower }}_users
+      {{- ',' if not loop.last }}
+      {% endfor %}
+  from {{ ref('stg_ad_users') }}
+  group by office
+hints:
+  - "Wrap the sum(...) line in {% for dept in departments %} ... {% endfor %}"
+  - "Inside the loop, 'Finance' becomes '{{ dept }}' and finance_users becomes {{ dept | lower }}_users"
+  - "End each line with {{ ',' if not loop.last }}"
+compare:
+  model: office_department_matrix
+checks:
+  - uses: "{% for"
+    message: "Uses a {% for %} loop"

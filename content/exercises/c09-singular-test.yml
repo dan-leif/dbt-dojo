@@ -1,0 +1,38 @@
+id: c09-singular-test
+title: A singular test that finds real problems
+lesson: l07-tests
+summary: Write a test as a SELECT that returns the bad rows.
+brief: |
+  A **singular test** is a `.sql` file in `tests/`: a `SELECT` that returns the rows that
+  are **wrong**. Zero rows means pass, any rows means fail.
+
+  Security rule: *an enabled **person** account must not have a password that never expires*
+  (service accounts are allowed to).
+
+  Write `tests/assert_people_passwords_expire.sql` so it returns one row per enabled person
+  account with `password_never_expires = 1`, reading `{{ ref('stg_ad_users') }}`.
+
+  This data **does** break the rule, so your test should **fail**, finding the right
+  number of accounts. A test failing on bad data is the test doing its job.
+edit: tests/assert_people_passwords_expire.sql
+include:
+  - models/staging/stg_ad_users.sql
+starter: |
+  -- Return the rows that break the rule. No rows = pass.
+  select account_name
+  from {{ ref('stg_ad_users') }}
+  where 1 = 0   -- TODO: the real condition
+solution: |
+  -- Enabled person accounts whose password never expires.
+  select account_name, department
+  from {{ ref('stg_ad_users') }}
+  where is_enabled = 1
+    and password_never_expires = 1
+    and account_type = 'person'
+hints:
+  - "Three conditions joined with AND: is_enabled = 1, password_never_expires = 1, account_type = 'person'"
+compare:
+  test: assert_people_passwords_expire
+checks:
+  - test_fails: "assert_people_passwords_expire"
+    message: "The test fails (it found the bad accounts)"
